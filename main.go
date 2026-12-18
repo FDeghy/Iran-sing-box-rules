@@ -40,6 +40,15 @@ func decode(name string, message proto.Message) error {
 	return proto.Unmarshal(data, message)
 }
 
+// Use V2Fly's official protobuf messages so attributes and all CIDR memberships survive.
+func writeDAT(name string, message proto.Message) error {
+	data, err := proto.MarshalOptions{Deterministic: true}.Marshal(message)
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(filepath.Join("release", name+".dat"), data, 0644)
+}
+
 var safeName = regexp.MustCompile("^[a-z0-9_@.!+-]+$")
 
 func writeRules(name string, rule option.DefaultHeadlessRule) error {

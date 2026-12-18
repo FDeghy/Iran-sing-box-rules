@@ -128,6 +128,9 @@ func buildIP() error {
 			return fmt.Errorf("missing IP category %s", code)
 		}
 	}
+	if err := writeDAT("geoip", &list); err != nil {
+		return err
+	}
 	for input, output := range map[string]string{
 		"Country.mmdb": "geoip", "Country-lite.mmdb": "geoip-lite", "Services.mmdb": "geoip-services",
 		"Security-ip.mmdb": "security-ip", "CDN.mmdb": "cdn-ip",

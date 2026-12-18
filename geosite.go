@@ -133,10 +133,37 @@ func siteRule(items []geosite.Item) option.DefaultHeadlessRule {
 	}
 }
 
+// Keep the full DAT usable as a drop-in geosite.dat, including geosite:ir-domains.
+func includeExact(full, iran *pb.GeoSiteList) error {
+	for _, group := range iran.Entry {
+		if !strings.EqualFold(group.CountryCode, "ir-domains") {
+			continue
+		}
+		for i, existing := range full.Entry {
+			if strings.EqualFold(existing.CountryCode, "ir-domains") {
+				full.Entry[i] = group
+				return nil
+			}
+		}
+		full.Entry = append(full.Entry, group)
+		return nil
+	}
+	return fmt.Errorf("missing ir-domains in geosite-ir.dat")
+}
+
 func siteBundle(name, required string) error {
 	var list pb.GeoSiteList
 	if err := decode(name+".dat", &list); err != nil {
 		return err
+	}
+	if name == "geosite" {
+		var iran pb.GeoSiteList
+		if err := decode("geosite-ir.dat", &iran); err != nil {
+			return err
+		}
+		if err := includeExact(&list, &iran); err != nil {
+			return err
+		}
 	}
 	data, err := parseSites(&list)
 	if err != nil {
@@ -150,6 +177,11 @@ func siteBundle(name, required string) error {
 	for _, item := range data["ir-domains"] {
 		if item.Type != geosite.RuleTypeDomain || !strings.Contains(item.Value, ".") {
 			return fmt.Errorf("invalid exact Iran rule %q", item.Value)
+		}
+	}
+	if name == "geosite" || name == "geosite-ir" {
+		if err := writeDAT(name, &list); err != nil {
+			return err
 		}
 	}
 	var buf bytes.Buffer

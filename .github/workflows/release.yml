@@ -84,13 +84,15 @@ jobs:
           files: |
             release/*.db
             release/*.db.gz
+            release/*.dat
+            release/*.dat.gz
             release/*.sha256sum
             rule-set/SHA256SUMS
 
       - name: Refresh jsDelivr bundles and rule manifest
         if: ${{ !inputs.PRE_RELEASE }}
         run: |
-          for path in release/*.db release/*.gz release/*.sha256sum rule-set/SHA256SUMS; do
+          for path in release/*.db release/*.dat release/*.gz release/*.sha256sum rule-set/SHA256SUMS; do
             curl -fsS --max-time 15 -o /dev/null \
               "https://purge.jsdelivr.net/gh/$GITHUB_REPOSITORY@${path}" || echo "::warning::Purge failed for $path"
           done

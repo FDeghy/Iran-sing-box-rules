@@ -7,12 +7,12 @@ for category in geoip-{ir,private,cdn,malware,phishing} \
 done
 (cd rule-set && sha256sum ./*.srs > SHA256SUMS)
 cd release
-for db in geoip geosite; do
-    gzip -6 -n -c "$db.db" > "$db.db.gz"
-    gzip -dc "$db.db.gz" | cmp - "$db.db"
+for db in {geoip,geosite}.{db,dat}; do
+    gzip -6 -n -c "$db" > "$db.gz"
+    gzip -dc "$db.gz" | cmp - "$db"
 done
 for file in {geoip,geoip-lite,geoip-services,security-ip,cdn-ip,geosite,geosite-ir,geosite-lite,security}.db \
-    geoip.db.gz geosite.db.gz; do
+    {geoip,geosite,geosite-ir}.dat {geoip,geosite}.{db,dat}.gz; do
     test -s "$file"
     sha256sum "$file" > "$file.sha256sum"
 done

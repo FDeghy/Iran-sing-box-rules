@@ -128,3 +128,36 @@ func TestCompactSiteRule(t *testing.T) {
 		t.Fatalf("domains %v, suffixes %v", rule.Domain, rule.DomainSuffix)
 	}
 }
+
+func TestExactCategoryInFullDAT(t *testing.T) {
+	t.Chdir(t.TempDir())
+	if err := os.Mkdir("release", 0755); err != nil {
+		t.Fatal(err)
+	}
+	full := &pb.GeoSiteList{Entry: []*pb.GeoSite{{CountryCode: "IR"}}}
+	if err := includeExact(full, &pb.GeoSiteList{}); err == nil {
+		t.Fatal("accepted missing exact list")
+	}
+	iran := &pb.GeoSiteList{Entry: []*pb.GeoSite{{CountryCode: "IR-DOMAINS", Domain: []*pb.Domain{
+		{Type: pb.Domain_Full, Value: "example.ir"},
+	}}}}
+	for range 2 {
+		if err := includeExact(full, iran); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := writeDAT("geosite", full); err != nil {
+		t.Fatal(err)
+	}
+	raw, err := os.ReadFile("release/geosite.dat")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var result pb.GeoSiteList
+	if err := proto.Unmarshal(raw, &result); err != nil {
+		t.Fatal(err)
+	}
+	if len(result.Entry) != 2 || result.Entry[0].CountryCode != "IR" || !proto.Equal(result.Entry[1], iran.Entry[0]) {
+		t.Fatalf("unexpected DAT contents: %v", &result)
+	}
+}
