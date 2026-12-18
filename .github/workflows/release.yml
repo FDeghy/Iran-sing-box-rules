@@ -4,131 +4,96 @@ on:
   workflow_dispatch:
     inputs:
       PRE_RELEASE:
-        description: "Set as pre-release"
-        required: false
+        description: Set as pre-release
         type: boolean
         default: false
   schedule:
     - cron: "50 4 * * *"
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
 
 jobs:
-  build:
+  test:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout Iran-sing-box-rules repository
-        uses: actions/checkout@v4
-
-      - name: Checkout sing-geoip repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
-          repository: Chocolate4U/sing-geoip
-          path: sing-geoip
-
-      - name: Checkout sing-geosite repository
-        uses: actions/checkout@v4
+          persist-credentials: false
+      - uses: actions/setup-go@v6
         with:
-          repository: Chocolate4U/sing-geosite
-          path: sing-geosite
+          go-version-file: go.mod
+      - run: go test ./...
+      - run: go vet ./...
+      - run: |
+          bash -n scripts/download.sh
+          bash -n scripts/package.sh
 
-      - name: Setup Go
-        uses: actions/setup-go@v5
+  release:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    needs: test
+    concurrency: sing-box-release
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v6
         with:
-          go-version: "1.22"
-          cache-dependency-path: sing-geoip/go.sum
+          go-version-file: go.mod
 
-      - name: Set ENV variables
-        run: |
-          echo "RELEASE_NAME=$(date +%Y%m%d%H%M)" >> $GITHUB_ENV
-          echo "TAG_NAME=$(date +%Y%m%d%H%M)" >> $GITHUB_ENV
-          echo "RELEASE_DATE=$(date +'%A %F %T %Z')" >> $GITHUB_ENV
-
-      - name: Create release and rule-set directories
-        run: mkdir release rule-set
-
-      - name: Generate geoip.db file
-        run: |
-          cd sing-geoip
-          mkdir rule-set
-          go run -v .
-          mv *.db ../release
-          cp -a rule-set/. ../rule-set
-
-      - name: Generate geosite.db file
-        run: |
-          cd sing-geosite
-          mkdir rule-set
-          go run -v .
-          mv *.db ../release
-          cp -a rule-set/. ../rule-set
-
-      - name: Generate sha256sum
-        run: |
-          sha256sum release/geoip.db > release/geoip.db.sha256sum
-          sha256sum release/geoip-lite.db > release/geoip-lite.db.sha256sum
-          sha256sum release/geosite.db > release/geosite.db.sha256sum
-          sha256sum release/geosite-lite.db > release/geosite-lite.db.sha256sum
-          sha256sum release/security-ip.db > release/security-ip.db.sha256sum
-          sha256sum release/security.db > release/security.db.sha256sum
-          sha256sum release/geoip-services.db > release/geoip-services.db.sha256sum
-
-      - name: Generate Release Notes
-        run: |
-          echo "* Updated on ${{ env.RELEASE_DATE }}" > RELEASE_NOTES
-
-      - name: Push assets to release branch
-        if: ${{ !inputs.PRE_RELEASE }}
-        run: |
-          cd release || exit 1
-          git init
-          git config --local user.name "github-actions[bot]"
-          git config --local user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -b release
-          git add .
-          git commit -m "${{ env.RELEASE_NAME }}"
-          git remote add origin "https://${{ github.actor }}:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}"
-          git push -f origin release
-
-      - name: Push rule sets to rule-set branch
-        if: ${{ !inputs.PRE_RELEASE }}
-        run: |
-          cd rule-set || exit 1
-          git init
-          git config --local user.name "github-actions[bot]"
-          git config --local user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -b rule-set
-          git add .
-          git commit -m "${{ env.RELEASE_NAME }}"
-          git remote add origin "https://${{ github.actor }}:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}"
-          git push -f origin rule-set
-
-      - name: Purge jsDelivr CDN cache - release
-        if: ${{ !inputs.PRE_RELEASE }}
-        run: |
-          cd release || exit 1
-          for file in $(ls); do
-            curl -i "https://purge.jsdelivr.net/gh/${{ github.repository }}@release/${file}"
-          done
-      
-      - name: Purge jsDelivr CDN cache - rule-set
-        if: ${{ !inputs.PRE_RELEASE }}
-        run: |
-          cd rule-set || exit 1
-          for file in $(ls); do
-            curl -i "https://purge.jsdelivr.net/gh/${{ github.repository }}@rule-set/${file}"
-          done
-
-      - name: Release and upload assets
-        uses: softprops/action-gh-release@v2
-        with:
-          name: ${{ env.RELEASE_NAME }}
-          tag_name: ${{ env.TAG_NAME }}
-          body_path: RELEASE_NOTES
-          draft: false
-          prerelease: ${{ inputs.PRE_RELEASE }}
-          files: ./release/*
+      - name: Fetch one upstream snapshot
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "TAG=$(date -u +%Y%m%d%H%M%S)" >> "$GITHUB_ENV"
+          bash scripts/download.sh | tee RELEASE_NOTES
+
+      - name: Build and verify assets
+        run: |
+          go run -mod=readonly .
+          bash scripts/package.sh
+          echo "Rule sets: $(wc -l < rule-set/SHA256SUMS)" | tee -a RELEASE_NOTES "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish both asset branches atomically
+        if: ${{ !inputs.PRE_RELEASE }}
+        run: |
+          for branch in release rule-set; do
+            git init -b "$branch" "$branch"
+            git -C "$branch" add .
+            git -C "$branch" -c user.name='github-actions[bot]' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qm "$TAG"
+            git fetch "./$branch" "HEAD:refs/heads/$branch"
+          done
+          git push --atomic origin +refs/heads/release +refs/heads/rule-set
+
+      - name: Release databases and checksums
+        uses: softprops/action-gh-release@v3
+        with:
+          name: ${{ env.TAG }}
+          tag_name: ${{ env.TAG }}
+          body_path: RELEASE_NOTES
+          prerelease: ${{ inputs.PRE_RELEASE || false }}
+          fail_on_unmatched_files: true
+          files: |
+            release/*.db
+            release/*.db.gz
+            release/*.sha256sum
+            rule-set/SHA256SUMS
+
+      - name: Refresh jsDelivr bundles and rule manifest
+        if: ${{ !inputs.PRE_RELEASE }}
+        run: |
+          for path in release/*.db release/*.gz release/*.sha256sum rule-set/SHA256SUMS; do
+            curl -fsS --max-time 15 -o /dev/null \
+              "https://purge.jsdelivr.net/gh/$GITHUB_REPOSITORY@${path}" || echo "::warning::Purge failed for $path"
+          done
 
       - name: Clean older releases
         if: ${{ !inputs.PRE_RELEASE }}
@@ -137,4 +102,4 @@ jobs:
           keep_latest: 7
           delete_tags: true
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
