@@ -1,14 +1,14 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/logo-white.png">
-  <source media="(prefers-color-scheme: light)" srcset="assets/logo-dark.png">
-  <img alt="a logo for iran sing-box rules in both dark and light mode" src="assets/logo-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="assets/logo-black.png">
+  <img alt="a logo for iran sing-box rules in both dark and light mode" src="assets/logo-black.png">
 </picture>
 
 <p align="center">
-<img alt="GitHub Workflow Status" src="https://img.shields.io/github/actions/workflow/status/Chocolate4U/Iran-sing-box-rules/release.yml?event=schedule&style=for-the-badge&logo=github&cacheSeconds=3600">
-<img alt="GitHub release" src="https://img.shields.io/github/v/release/Chocolate4U/Iran-sing-box-rules?style=for-the-badge&cacheSeconds=3600">
-<img alt="GitHub Release Date" src="https://img.shields.io/github/release-date/Chocolate4U/Iran-sing-box-rules?display_date=published_at&style=for-the-badge&cacheSeconds=3600">
-<img alt="License" src="https://img.shields.io/github/license/Chocolate4U/Iran-sing-box-rules?style=for-the-badge&color=blue&cacheSeconds=3600">
+<img alt="GitHub Workflow Status" src="https://img.shields.io/github/actions/workflow/status/FDeghy/Iran-sing-box-rules/release.yml?event=schedule&style=for-the-badge&logo=github&cacheSeconds=3600">
+<img alt="GitHub release" src="https://img.shields.io/github/v/release/FDeghy/Iran-sing-box-rules?style=for-the-badge&cacheSeconds=3600">
+<img alt="GitHub Release Date" src="https://img.shields.io/github/release-date/FDeghy/Iran-sing-box-rules?display_date=published_at&style=for-the-badge&cacheSeconds=3600">
+<img alt="License" src="https://img.shields.io/github/license/FDeghy/Iran-sing-box-rules?style=for-the-badge&color=blue&cacheSeconds=3600">
 </p>
 
 [فارسی](README.fa.md)
@@ -17,7 +17,7 @@
 
 This is an Enhanced and All-in-One set of geo-location routing files optimized for Iranian users to use in sing-box and all its compatible clients.
 
-:bulb: For V2Ray geolocation rules please refer to [Iran V2Ray Rules](https://github.com/Chocolate4U/Iran-v2ray-rules)  
+:bulb: For V2Ray geolocation rules please refer to [Iran V2Ray Rules](https://github.com/FDeghy/Iran-v2ray-rules)<br>
 :bulb: For Clash geolocation rules please refer to [Iran Clash Rules](https://github.com/Chocolate4U/Iran-clash-rules)
 
 # :arrow_down: How to download
@@ -29,51 +29,64 @@ This is an Enhanced and All-in-One set of geo-location routing files optimized f
 New Geo-Assets format introduced in sing-box v1.8.0+ in order to replace GeoIP and GeoSite.  
 For more information visit [rule-set](https://sing-box.sagernet.org/configuration/rule-set/)  
 
-See [here](https://github.com/Chocolate4U/Iran-sing-box-rules/tree/rule-set) for a list of all supported rule-set assets.
+See [here](https://github.com/FDeghy/Iran-sing-box-rules/tree/rule-set) for a list of all supported rule-set assets.
 
 > [!WARNING]
 > GeoIP, GeoSite and all `.db` files in general are deprecated in sing-box v1.8.0+ and you should use Rule-Set instead. Only use `.db` assets if you are using sing-box v1.7.x and lower.
 
 :bulb: Rule-Set assets are in these formats: `geoip-xx.srs` and `geosite-xx.srs`. Replace `xx` with your desired category. For example:  
 
-`Rule-Set` [https://raw.githubusercontent.com/Chocolate4U/Iran-sing-box-rules/rule-set/geoip-ir.srs](https://raw.githubusercontent.com/Chocolate4U/Iran-sing-box-rules/rule-set/geoip-ir.srs)  
-`Rule-Set` [https://raw.githubusercontent.com/Chocolate4U/Iran-sing-box-rules/rule-set/geosite-ir.srs](https://raw.githubusercontent.com/Chocolate4U/Iran-sing-box-rules/rule-set/geosite-ir.srs)
+`Rule-Set` [https://raw.githubusercontent.com/FDeghy/Iran-sing-box-rules/rule-set/geoip-ir.srs](https://raw.githubusercontent.com/FDeghy/Iran-sing-box-rules/rule-set/geoip-ir.srs)<br>
+`Rule-Set` [https://raw.githubusercontent.com/FDeghy/Iran-sing-box-rules/rule-set/geosite-ir.srs](https://raw.githubusercontent.com/FDeghy/Iran-sing-box-rules/rule-set/geosite-ir.srs)
+
+### Choosing rules
+
+- `geosite-ir.srs` covers all listed Iranian domains, their subdomains, and the .ir and .ایران suffixes. `geosite-category-ir.srs` is a smaller list with the same suffixes.
+- Use `geosite-ir-domains.srs` in place of the broad Iran rule to match only listed hosts. Keeping both still matches unlisted subdomains.
+- `geosite-sanctioned.srs` combines DynX and DNSPro. The [upstream exclusions](https://github.com/FDeghy/Iran-v2ray-rules/blob/main/scripts/ads-exclusions.txt) apply to the ad lists.
+- `geoip-cdn.srs` aggregates domestic and international CDN ranges. Use `geoip-ir.srs` for Iranian networks, including messenger IPs.
+
+[Releases](https://github.com/FDeghy/Iran-sing-box-rules/releases/latest) include `geosite-ir.db` with `ir`, `category-ir`, `ir-domains` and `sanctioned`, plus `cdn-ip.db`, `geoip-services.db`, `geoip.db.gz` and `geosite.db.gz` with SHA-256 checksums. Decompress gzip files before use.
 
 ### DB
 
-`GeoIP` [https://raw.githubusercontent.com/Chocolate4U/Iran-sing-box-rules/release/geoip.db](https://raw.githubusercontent.com/Chocolate4U/Iran-sing-box-rules/release/geoip.db)  
-`GeoSite` [https://raw.githubusercontent.com/Chocolate4U/Iran-sing-box-rules/release/geosite.db](https://raw.githubusercontent.com/Chocolate4U/Iran-sing-box-rules/release/geosite.db)
+`GeoIP` [https://raw.githubusercontent.com/FDeghy/Iran-sing-box-rules/release/geoip.db](https://raw.githubusercontent.com/FDeghy/Iran-sing-box-rules/release/geoip.db)<br>
+`GeoSite` [https://raw.githubusercontent.com/FDeghy/Iran-sing-box-rules/release/geosite.db](https://raw.githubusercontent.com/FDeghy/Iran-sing-box-rules/release/geosite.db)
 
-`GeoIP-Lite` [https://raw.githubusercontent.com/Chocolate4U/Iran-sing-box-rules/release/geoip-lite.db](https://raw.githubusercontent.com/Chocolate4U/Iran-sing-box-rules/release/geoip-lite.db)  
-`GeoSite-Lite` [https://raw.githubusercontent.com/Chocolate4U/Iran-sing-box-rules/release/geosite-lite.db](https://raw.githubusercontent.com/Chocolate4U/Iran-sing-box-rules/release/geosite-lite.db)
+`GeoIP-Lite` [https://raw.githubusercontent.com/FDeghy/Iran-sing-box-rules/release/geoip-lite.db](https://raw.githubusercontent.com/FDeghy/Iran-sing-box-rules/release/geoip-lite.db)<br>
+`GeoSite-Lite` [https://raw.githubusercontent.com/FDeghy/Iran-sing-box-rules/release/geosite-lite.db](https://raw.githubusercontent.com/FDeghy/Iran-sing-box-rules/release/geosite-lite.db)
 
-`Security-IP` [https://raw.githubusercontent.com/Chocolate4U/Iran-sing-box-rules/release/security-ip.db](https://raw.githubusercontent.com/Chocolate4U/Iran-sing-box-rules/release/security-ip.db)  
-`Security` [https://raw.githubusercontent.com/Chocolate4U/Iran-sing-box-rules/release/security.db](https://raw.githubusercontent.com/Chocolate4U/Iran-sing-box-rules/release/security.db)
+`Security-IP` [https://raw.githubusercontent.com/FDeghy/Iran-sing-box-rules/release/security-ip.db](https://raw.githubusercontent.com/FDeghy/Iran-sing-box-rules/release/security-ip.db)<br>
+`Security` [https://raw.githubusercontent.com/FDeghy/Iran-sing-box-rules/release/security.db](https://raw.githubusercontent.com/FDeghy/Iran-sing-box-rules/release/security.db)
 
 ## <picture><source media="(prefers-color-scheme: dark)" srcset="https://cdn.simpleicons.org/jsdelivr/white"><source media="(prefers-color-scheme: light)" srcset="https://cdn.simpleicons.org/jsdelivr/dark"><img height="32" width="32" alt="github logo in dark and light mode." src="https://cdn.simpleicons.org/jsdelivr/dark"></picture> From jsdelivr CDN
 
 ### Rule-Set
 
-`Rule-Set` [https://cdn.jsdelivr.net/gh/chocolate4u/Iran-sing-box-rules@rule-set/geoip-ir.srs](https://cdn.jsdelivr.net/gh/chocolate4u/Iran-sing-box-rules@rule-set/geoip-ir.srs)  
-`Rule-Set` [https://cdn.jsdelivr.net/gh/chocolate4u/Iran-sing-box-rules@rule-set/geosite-ir.srs](https://cdn.jsdelivr.net/gh/chocolate4u/Iran-sing-box-rules@rule-set/geosite-ir.srs)
+`Rule-Set` [https://cdn.jsdelivr.net/gh/FDeghy/Iran-sing-box-rules@rule-set/geoip-ir.srs](https://cdn.jsdelivr.net/gh/FDeghy/Iran-sing-box-rules@rule-set/geoip-ir.srs)<br>
+`Rule-Set` [https://cdn.jsdelivr.net/gh/FDeghy/Iran-sing-box-rules@rule-set/geosite-ir.srs](https://cdn.jsdelivr.net/gh/FDeghy/Iran-sing-box-rules@rule-set/geosite-ir.srs)
 
 ### DB
 
-`GeoIP` [https://cdn.jsdelivr.net/gh/chocolate4u/Iran-sing-box-rules@release/geoip.db](https://cdn.jsdelivr.net/gh/chocolate4u/Iran-sing-box-rules@release/geoip.db)  
-`GeoSite` [https://cdn.jsdelivr.net/gh/chocolate4u/Iran-sing-box-rules@release/geosite.db](https://cdn.jsdelivr.net/gh/chocolate4u/Iran-sing-box-rules@release/geosite.db)
+`GeoIP` [https://cdn.jsdelivr.net/gh/FDeghy/Iran-sing-box-rules@release/geoip.db](https://cdn.jsdelivr.net/gh/FDeghy/Iran-sing-box-rules@release/geoip.db)<br>
+`GeoSite` [https://cdn.jsdelivr.net/gh/FDeghy/Iran-sing-box-rules@release/geosite.db](https://cdn.jsdelivr.net/gh/FDeghy/Iran-sing-box-rules@release/geosite.db)
 
-`GeoIP-Lite` [https://cdn.jsdelivr.net/gh/chocolate4u/Iran-sing-box-rules@release/geoip-lite.db](https://cdn.jsdelivr.net/gh/chocolate4u/Iran-sing-box-rules@release/geoip-lite.db)  
-`GeoSite-Lite` [https://cdn.jsdelivr.net/gh/chocolate4u/Iran-sing-box-rules@release/geosite-lite.db](https://cdn.jsdelivr.net/gh/chocolate4u/Iran-sing-box-rules@release/geosite-lite.db)
+`GeoIP-Lite` [https://cdn.jsdelivr.net/gh/FDeghy/Iran-sing-box-rules@release/geoip-lite.db](https://cdn.jsdelivr.net/gh/FDeghy/Iran-sing-box-rules@release/geoip-lite.db)<br>
+`GeoSite-Lite` [https://cdn.jsdelivr.net/gh/FDeghy/Iran-sing-box-rules@release/geosite-lite.db](https://cdn.jsdelivr.net/gh/FDeghy/Iran-sing-box-rules@release/geosite-lite.db)
 
-`Security-IP` [https://cdn.jsdelivr.net/gh/chocolate4u/Iran-sing-box-rules@release/security-ip.db](https://cdn.jsdelivr.net/gh/chocolate4u/Iran-sing-box-rules@release/security-ip.db)  
-`Security` [https://cdn.jsdelivr.net/gh/chocolate4u/Iran-sing-box-rules@release/security.db](https://cdn.jsdelivr.net/gh/chocolate4u/Iran-sing-box-rules@release/security.db)
+`Security-IP` [https://cdn.jsdelivr.net/gh/FDeghy/Iran-sing-box-rules@release/security-ip.db](https://cdn.jsdelivr.net/gh/FDeghy/Iran-sing-box-rules@release/security-ip.db)<br>
+`Security` [https://cdn.jsdelivr.net/gh/FDeghy/Iran-sing-box-rules@release/security.db](https://cdn.jsdelivr.net/gh/FDeghy/Iran-sing-box-rules@release/security.db)
 
 # :computer: Usage
+
+## v2rayN
+
+For sing-box 1.12+, import the [routing profiles](v2rayN/template.json) and [DNS settings](v2rayN/sing_box.json). Download [singbox_rule_sets.json](v2rayN/singbox_rule_sets.json) and select it as the local custom sing-box rule set in each profile. DNS requires a `proxy` outbound. For 1.14, set `route.default_domain_resolver` to `local` in the host configuration.
 
 ## sing-box core
 
 <details>
-  <summary><strong>Using Rule-Set (Requires sing-box v1.8.0+)</strong></summary>
+  <summary><strong>Using Rule-Set (Requires sing-box v1.11.0+)</strong></summary>
 
 Add the following to your sing-box client configuration:
 
@@ -82,10 +95,6 @@ Add the following to your sing-box client configuration:
   {
     "type": "direct",
     "tag": "direct"
-  },
-  {
-    "type": "block",
-    "tag": "block"
   }
 ],
 "route": {
@@ -103,7 +112,7 @@ Add the following to your sing-box client configuration:
           "geoip-malware",
           "geoip-phishing"
         ],
-        "outbound": "block"
+        "action": "reject"
       },
       {
         "rule_set": [
@@ -118,49 +127,49 @@ Add the following to your sing-box client configuration:
         "tag": "geosite-ir",
         "type": "remote",
         "format": "binary",
-        "url": "https://raw.githubusercontent.com/Chocolate4U/Iran-sing-box-rules/rule-set/geosite-ir.srs"
+        "url": "https://raw.githubusercontent.com/FDeghy/Iran-sing-box-rules/rule-set/geosite-ir.srs"
       },
       {
         "tag": "geosite-category-ads-all",
         "type": "remote",
         "format": "binary",
-        "url": "https://raw.githubusercontent.com/Chocolate4U/Iran-sing-box-rules/rule-set/geosite-category-ads-all.srs"
+        "url": "https://raw.githubusercontent.com/FDeghy/Iran-sing-box-rules/rule-set/geosite-category-ads-all.srs"
       },
       {
         "tag": "geosite-malware",
         "type": "remote",
         "format": "binary",
-        "url": "https://raw.githubusercontent.com/Chocolate4U/Iran-sing-box-rules/rule-set/geosite-malware.srs"
+        "url": "https://raw.githubusercontent.com/FDeghy/Iran-sing-box-rules/rule-set/geosite-malware.srs"
       },
       {
         "tag": "geosite-phishing",
         "type": "remote",
         "format": "binary",
-        "url": "https://raw.githubusercontent.com/Chocolate4U/Iran-sing-box-rules/rule-set/geosite-phishing.srs"
+        "url": "https://raw.githubusercontent.com/FDeghy/Iran-sing-box-rules/rule-set/geosite-phishing.srs"
       },
       {
         "tag": "geosite-cryptominers",
         "type": "remote",
         "format": "binary",
-        "url": "https://raw.githubusercontent.com/Chocolate4U/Iran-sing-box-rules/rule-set/geosite-cryptominers.srs"
+        "url": "https://raw.githubusercontent.com/FDeghy/Iran-sing-box-rules/rule-set/geosite-cryptominers.srs"
       },
       {
         "tag": "geoip-ir",
         "type": "remote",
         "format": "binary",
-        "url": "https://raw.githubusercontent.com/Chocolate4U/Iran-sing-box-rules/rule-set/geoip-ir.srs"
+        "url": "https://raw.githubusercontent.com/FDeghy/Iran-sing-box-rules/rule-set/geoip-ir.srs"
       },
       {
         "tag": "geoip-malware",
         "type": "remote",
         "format": "binary",
-        "url": "https://raw.githubusercontent.com/Chocolate4U/Iran-sing-box-rules/rule-set/geoip-malware.srs"
+        "url": "https://raw.githubusercontent.com/FDeghy/Iran-sing-box-rules/rule-set/geoip-malware.srs"
       },
       {
         "tag": "geoip-phishing",
         "type": "remote",
         "format": "binary",
-        "url": "https://raw.githubusercontent.com/Chocolate4U/Iran-sing-box-rules/rule-set/geoip-phishing.srs"
+        "url": "https://raw.githubusercontent.com/FDeghy/Iran-sing-box-rules/rule-set/geoip-phishing.srs"
       }
     ]
   },
@@ -190,10 +199,10 @@ Add the following to your sing-box client configuration:
 ],
 "route": {
   "geoip": {
-      "download_url": "https://raw.githubusercontent.com/Chocolate4U/Iran-sing-box-rules/release/geoip.db"
+      "download_url": "https://raw.githubusercontent.com/FDeghy/Iran-sing-box-rules/release/geoip.db"
   },
   "geosite": {
-    "download_url": "https://raw.githubusercontent.com/Chocolate4U/Iran-sing-box-rules/release/geosite.db"
+    "download_url": "https://raw.githubusercontent.com/FDeghy/Iran-sing-box-rules/release/geosite.db"
   },
   "rules": [
     {
@@ -382,7 +391,7 @@ Add the following to your sing-box client configuration:
 - All categories from [domain-list-community](https://github.com/v2fly/domain-list-community) are supported, plus the following categories:
 
 - `geosite:ir`  
-  Contains non-ir TLD Iranian domains (e.g. `.com` `.net` `.org` etc.) and rules to bypass all `.ir` domains.
+  Includes the same full Iran list and suffix rules in both bundles.
 
 - `geosite:ads`  
   Contains a list of Persian advertisement and tracking domains.
@@ -410,9 +419,7 @@ Add the following to your sing-box client configuration:
   <summary><strong>Categories in <code>geosite-lite.db</code></strong></summary>
 
 - `geosite:ir`  
-  Contains non-ir TLD Iranian domains (e.g. `.com` `.net` `.org` etc.) with dead domains removed and rules to bypass all `.ir` domains.  
-  All IR domains from normal GeoSite get checked every 24 hours and after the removal of non-active domains, will get in this category.  
-  The test may not be very accurate, so I recommend updating this list daily or regularly.
+  Includes the same full Iran list and suffix rules in both bundles.
 - `geosite:ads`  
   Contains a list of Persian advertisement and tracking domains.
 </details>
@@ -435,16 +442,23 @@ Add the following to your sing-box client configuration:
 
 # :information_desk_person: How is this made?
 
-`geoip.db`,`geoip-lite.db` are generated using source code from my [fork](https://github.com/Chocolate4U/sing-geoip) of [sing-geoip](https://github.com/SagerNet/sing-geoip). It uses `Country.mmdb`,`Country-lite.mmdb` from [Iran V2Ray Rules](https://github.com/Chocolate4U/Iran-v2ray-rules) to generate `geoip.db`,`geoip-lite.db`.  
-`geosite.db`,`geosite-lite.db` are generated using source code from my [fork](https://github.com/Chocolate4U/sing-geosite) of [sing-geosite](https://github.com/SagerNet/sing-geosite). It uses `geosite.dat`,`geosite-lite.dat` from [Iran V2Ray Rules](https://github.com/Chocolate4U/Iran-v2ray-rules) to generate `geosite.db`,`geosite-lite.db`.
+The converter checks SHA-256 for each input from one [V2Ray fork release](https://github.com/FDeghy/Iran-v2ray-rules). SRS uses DAT to preserve overlapping IP memberships. Legacy GeoIP follows MMDB precedence. Build in a clean checkout with Go, Bash and an authenticated GitHub CLI.
+
+```bash
+go test ./...
+bash scripts/download.sh
+go run .
+bash scripts/package.sh
+(cd rule-set && sha256sum -c SHA256SUMS)
+```
 
 # :handshake: Contribution
 
 All contributions are welcome and appreciated. You can contribute to this project in 2 ways:
 
 1. Contribute to its upstream sources  
-   Do you know a Domain that should be bypassed? report it to [Iran Hosted Domains](https://github.com/bootmortis/iran-hosted-domains)  
-   Do you know a Persian advertisement domain that should be blocked or a false positive? report it to [PersianBlocker](https://github.com/MasterKia/PersianBlocker)  
+   Do you know a Domain that should be bypassed? report it to [Iran Hosted Domains](https://github.com/FDeghy/iran-hosted-domains)<br>
+   Do you know a Persian advertisement domain that should be blocked or a false positive? report it to [PersianBlocker](https://github.com/PersianBlocker/PersianBlocker)<br>
    Do you know... OK, you got the idea!
 2. Contribute directly to this project  
    Report issues, open pull requests, suggest new sources or categories or any idea, in general, to make this repository more useful for everyone.
@@ -465,7 +479,7 @@ All rights are reserved for All upstream sources used in this project according 
 | ---------------------- | -------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | ----------------- |
 | GeoLite2               | MaxMind              | [Home Page](https://dev.maxmind.com/geoip/geolite2-free-geolocation-data)                 | [CC BY-SA 4.0](https://dev.maxmind.com/geoip/geolite2-free-geolocation-data#license) | Country IPs       |
 | IP2Location LITE       | IP2Location          | [Home Page](https://lite.ip2location.com/ip2location-lite)                                | [CC BY-SA 4.0](https://lite.ip2location.com/terms-of-use)                            | Country IPs       |
-| ITO GOV                | ITO GOV              | [Home Page](https://eservices.ito.gov.ir/Page/IPListMessenger)                            | N/A                                                                                  | ir(messenger IPs) |
+| ITO GOV                | ITO GOV              | [Home Page](https://github.com/FDeghy/iran-hosted-domains/blob/main/ito-messengers.csv)                            | N/A                                                                                  | ir(messenger IPs) |
 | V2ray-rules-dat        | Loyalsoldier         | [Home Page](https://github.com/Loyalsoldier/v2ray-rules-dat)                              | [GPL-3.0](https://github.com/Loyalsoldier/v2ray-rules-dat/blob/master/LICENSE)       | cn                |
 | Arvan Cloud            | Arvan Cloud          | [Home Page](https://www.arvancloud.ir/en/dev/ips)                                         | All rights reserved                                                                  | arvancloud        |
 | Derak Cloud            | Derak Cloud          | [Home Page](https://derak.cloud/لیست-بازه-های-ip)                                         | All rights reserved                                                                  | derakcloud        |
@@ -481,11 +495,12 @@ All rights are reserved for All upstream sources used in this project according 
 
 | Source                      | Maintainer            | Home Page                                                      | License                                                                         | Category        |
 | --------------------------- | --------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------- | --------------- |
-| Iran Hosted Domains         | bootmortis            | [Home Page](https://github.com/bootmortis/iran-hosted-domains) | [MIT](https://github.com/bootmortis/iran-hosted-domains/blob/main/LICENSE)      | ir              |
-| PersianBlocker              | MasterKia             | [Home Page](https://github.com/MasterKia/PersianBlocker)       | [AGPL-3.0](https://github.com/MasterKia/PersianBlocker/blob/main/LICENSE)       | ads             |
+| Iran Hosted Domains         | bootmortis            | [Home Page](https://github.com/FDeghy/iran-hosted-domains) | [MIT](https://github.com/bootmortis/iran-hosted-domains/blob/main/LICENSE)      | ir              |
+| PersianBlocker              | MasterKia             | [Home Page](https://github.com/PersianBlocker/PersianBlocker)       | [AGPL-3.0](https://github.com/PersianBlocker/PersianBlocker/blob/main/LICENSE)       | ads             |
 | DNS Blocklists              | Hagezi                | [Home Page](https://github.com/hagezi/dns-blocklists)          | All rights reserved                                                             | ads             |
-| Ad and tracking server list | Peter Lowe            | [Home Page](https://pgl.yoyo.org/adservers)                    | [McRae GPL](https://pgl.yoyo.org/license)                                       | ads             |
-| GoodbyeAds                  | jerryn70              | [Home Page](https://github.com/jerryn70/GoodbyeAds)            | [MIT](https://github.com/jerryn70/GoodbyeAds/blob/master/LICENSE)               | ads             |
+| Reject list | Loyalsoldier | [GitHub](https://github.com/Loyalsoldier/v2ray-rules-dat) | GPL-3.0 | category-ads-all |
+| DynX | FDeghy | [GitHub](https://github.com/FDeghy/DynX-AntiBan-Domains) | MIT | sanctioned |
+| DNSPro | DNSProIR | [GitHub](https://github.com/DNSProIR/DNSPro) | See source | sanctioned |
 | AdGuard DNS filter          | Adguard Team          | [Home Page](https://github.com/AdguardTeam/AdGuardSDNSFilter)  | [GPL-3.0](https://github.com/AdguardTeam/AdGuardSDNSFilter/blob/master/LICENSE) | ads             |
 | URLhaus                     | abuse.ch              | [Home Page](https://urlhaus.abuse.ch)                          | [CC0](https://urlhaus.abuse.ch/api/#tos)                                        | malware         |
 | Phishing URL Blocklist      | malware-filter Group  | [Home Page](https://gitlab.com/malware-filter/phishing-filter) | [MIT](https://gitlab.com/malware-filter/phishing-filter/-/blob/main/LICENSE)    | phishing        |
@@ -501,4 +516,5 @@ The data in this repository is gathered from publicly available resources and is
 # :pray: Special Thanks
 
 - All maintainers that are mentioned in this project.
+- [Chocolate4U](https://github.com/Chocolate4U/Iran-sing-box-rules)
 - [Project S](https://github.com/SagerNet)
