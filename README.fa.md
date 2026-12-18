@@ -22,20 +22,36 @@
 
 ## <picture><source media="(prefers-color-scheme: dark)" srcset="https://cdn.simpleicons.org/github/white"><source media="(prefers-color-scheme: light)" srcset="https://cdn.simpleicons.org/github/dark"><img height="32" width="32" alt="github logo in dark and light mode." src="https://cdn.simpleicons.org/github/dark"></picture> از گیت هاب
 
-### Rule-Set
+### استفادهٔ سریع در sing-box 1.14 و جدیدتر
 
-فرمت جدید قوانین مسیریابی که در نسخه sing-box 1.8.0 معرفی شده و جایگزین فرمت قدیمی `db.` شده است.  
-برای اطلاعات بیشتر به این لینک رجوع کنید. [rule-set](https://sing-box.sagernet.org/configuration/rule-set/)  
+در [تنظیمات راه دور](examples/remote.json) هر دسته را یک بار در `route.rule_set` معرفی کنید. sing-box به جای `{tag}` نام دسته را می‌گذارد و فایل را روزانه به‌روزرسانی می‌کند. در `route.rules` فقط نام دسته را بنویسید. برای نمونه، دامنه‌های تبلیغاتی را قبل از قوانین ایران رد کنید.
 
-برای دیدن لیست کامل فایل های جدید [اینجا](https://github.com/FDeghy/Iran-sing-box-rules/tree/rule-set) را ببینید.
+```json
+{
+  "http_clients": [{"tag": "rules"}],
+  "route": {
+    "rule_set": [
+      {
+        "type": "remote",
+        "tag": ["geosite-ir", "geoip-ir", "geosite-category-ads-all"],
+        "url": "https://raw.githubusercontent.com/FDeghy/Iran-sing-box-rules/rule-set/{tag}.srs"
+      }
+    ],
+    "rules": [
+      {"rule_set": "geosite-category-ads-all", "action": "reject"},
+      {"rule_set": ["geosite-ir", "geoip-ir"], "action": "route", "outbound": "direct"}
+    ]
+  },
+  "outbounds": [{"type": "direct", "tag": "direct"}],
+  "experimental": {"cache_file": {"enabled": true}}
+}
+```
 
-> [!WARNING]
-> فرمت قدیمی `db.`, `geosite.db` و `geoip.db` در نسخه +1.8.0 منسخوخ شده اند و باید از فرمت Rule-Set استفاده کنید. تنها در حالتی از فرمت قدیمی استفاده کنید که از نسخه سینگ باکس 1.7 به پایین استفاده میکنید.
+این نمونه را با تنظیمات فعلی ادغام کنید. خروجی `direct` باید تعریف شده باشد. مسیر پیش‌فرض پروکسی و ورودی‌های خودتان را حفظ کنید. برای افزودن یک [دسته](https://github.com/FDeghy/Iran-sing-box-rules/tree/rule-set) مثل `geosite-sanctioned` نام آن را به آرایهٔ `tag` اضافه کنید و در قانون موردنظر به همان نام ارجاع دهید.
 
-:bulb: فرمت کلی فایل های جدید به صورت `geoip-xx.srs` و `geosite-xx.srs` است. قسمت `xx` را با دسته بندی مورد نظر خود جایگزین کنید و مثل مثال زیر دانلود کنید:
-
-`Rule-Set` [https://raw.githubusercontent.com/FDeghy/Iran-sing-box-rules/rule-set/geoip-ir.srs](https://raw.githubusercontent.com/FDeghy/Iran-sing-box-rules/rule-set/geoip-ir.srs)<br>
-`Rule-Set` [https://raw.githubusercontent.com/FDeghy/Iran-sing-box-rules/rule-set/geosite-ir.srs](https://raw.githubusercontent.com/FDeghy/Iran-sing-box-rules/rule-set/geosite-ir.srs)
+- **آفلاین** — [rule-set.zip](https://github.com/FDeghy/Iran-sing-box-rules/releases/latest/download/rule-set.zip) را در پوشهٔ کاری sing-box باز کنید. [نمونهٔ محلی](examples/local.json) از مسیر `rule-set/{tag}.srs` استفاده می‌کند.
+- **سازگاری** — مولد رسمی sing-box نسخهٔ ۱٫۱۴٫۱۰ برای این قواعد [SRS نسخهٔ ۲](https://sing-box.sagernet.org/en/docs/configuration/rule-set/source-format/) می‌سازد. از نسخهٔ ۱٫۱۰ خوانده می‌شود. در نسخه‌های قبل از ۱٫۱۴ باید هر فایل را [جداگانه](v2rayN/singbox_rule_sets.json) تعریف کنید. پشتیبانی از GeoIP و GeoSite قدیمی در ۱٫۱۲ حذف شد.
+- **Xray و V2Ray** — فایل‌های [geoip.dat](https://github.com/FDeghy/Iran-sing-box-rules/releases/latest/download/geoip.dat) و [geosite.dat](https://github.com/FDeghy/Iran-sing-box-rules/releases/latest/download/geosite.dat) برای این دو هسته هستند. برای نمونه، معادل `geosite:ir-domains` در sing-box نام `geosite-ir-domains` است. در صورت استفاده از فهرست دقیق، قانون عمومی `geosite-ir` را هم عوض کنید.
 
 ### انتخاب قوانین
 
@@ -46,7 +62,7 @@
 
 در [انتشارها](https://github.com/FDeghy/Iran-sing-box-rules/releases/latest)، فایل `geosite-ir.db` شامل `ir`، `category-ir`، `ir-domains` و `sanctioned` است. فایل‌های `cdn-ip.db`، `geoip-services.db`، `geoip.db.gz` و `geosite.db.gz` هم همراه با SHA-256 منتشر می‌شوند. فایل‌های gzip را قبل از استفاده باز کنید.
 
-### DB
+### DB (legacy)
 
 `GeoIP` [https://raw.githubusercontent.com/FDeghy/Iran-sing-box-rules/release/geoip.db](https://raw.githubusercontent.com/FDeghy/Iran-sing-box-rules/release/geoip.db)<br>
 `GeoSite` [https://raw.githubusercontent.com/FDeghy/Iran-sing-box-rules/release/geosite.db](https://raw.githubusercontent.com/FDeghy/Iran-sing-box-rules/release/geosite.db)
@@ -64,7 +80,7 @@
 `Rule-Set` [https://cdn.jsdelivr.net/gh/FDeghy/Iran-sing-box-rules@rule-set/geoip-ir.srs](https://cdn.jsdelivr.net/gh/FDeghy/Iran-sing-box-rules@rule-set/geoip-ir.srs)<br>
 `Rule-Set` [https://cdn.jsdelivr.net/gh/FDeghy/Iran-sing-box-rules@rule-set/geosite-ir.srs](https://cdn.jsdelivr.net/gh/FDeghy/Iran-sing-box-rules@rule-set/geosite-ir.srs)
 
-### DB
+### DB (legacy)
 
 `GeoIP` [https://cdn.jsdelivr.net/gh/FDeghy/Iran-sing-box-rules@release/geoip.db](https://cdn.jsdelivr.net/gh/FDeghy/Iran-sing-box-rules@release/geoip.db)<br>
 `GeoSite` [https://cdn.jsdelivr.net/gh/FDeghy/Iran-sing-box-rules@release/geosite.db](https://cdn.jsdelivr.net/gh/FDeghy/Iran-sing-box-rules@release/geosite.db)
@@ -84,7 +100,7 @@
 ## هسته sing-box
 
 <details>
-  <summary><strong>با استفاده از Rule-Set (نیاز به ورژن 1.11.0 به بالا)</strong></summary>
+  <summary><strong>با استفاده از Rule-Set (نیاز به ورژن 1.11 تا 1.13)</strong></summary>
 
 قسمت زیر را به قسمت مسیریابی فایل کانفیگ خود اضافه کنید:
 
@@ -455,7 +471,7 @@
 
 # :information_desk_person: این ها چطوری ساخته شدن؟
 
-مبدل از یک انتشار [فورک V2Ray](https://github.com/FDeghy/Iran-v2ray-rules) استفاده می‌کند و SHA-256 هر ورودی را می‌سنجد. قوانین SRS از DAT ساخته می‌شوند تا هر IP بتواند در چند دسته باشد. پایگاه قدیمی GeoIP اولویت MMDB را حفظ می‌کند. برای ساخت محلی با Go، Bash و GitHub CLI واردشده، از یک پوشهٔ پروژهٔ تمیز استفاده کنید.
+مبدل از یک انتشار [فورک V2Ray](https://github.com/FDeghy/Iran-v2ray-rules) استفاده می‌کند و SHA-256 هر ورودی را می‌سنجد. قوانین SRS از DAT ساخته می‌شوند تا هر IP بتواند در چند دسته باشد. پایگاه قدیمی GeoIP اولویت MMDB را حفظ می‌کند. برای ساخت محلی با Go، Python 3، Bash و GitHub CLI واردشده، از یک پوشهٔ پروژهٔ تمیز استفاده کنید.
 
 ```bash
 go test ./...

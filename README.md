@@ -24,20 +24,36 @@ This is an Enhanced and All-in-One set of geo-location routing files optimized f
 
 ## <picture><source media="(prefers-color-scheme: dark)" srcset="https://cdn.simpleicons.org/github/white"><source media="(prefers-color-scheme: light)" srcset="https://cdn.simpleicons.org/github/dark"><img height="32" width="32" alt="github logo in dark and light mode." src="https://cdn.simpleicons.org/github/dark"></picture> From GitHub
 
-### Rule-Set
+### Quick start for sing-box 1.14+
 
-New Geo-Assets format introduced in sing-box v1.8.0+ in order to replace GeoIP and GeoSite.  
-For more information visit [rule-set](https://sing-box.sagernet.org/configuration/rule-set/)  
+Declare categories once in `route.rule_set`. The [remote example](examples/remote.json) uses the official [multi-tag syntax](https://sing-box.sagernet.org/en/docs/configuration/rule-set/). sing-box substitutes each name into `{tag}` and refreshes the files daily. Refer to those names in `route.rules`. Here ad blocking runs before direct routing.
 
-See [here](https://github.com/FDeghy/Iran-sing-box-rules/tree/rule-set) for a list of all supported rule-set assets.
+```json
+{
+  "http_clients": [{"tag": "rules"}],
+  "route": {
+    "rule_set": [
+      {
+        "type": "remote",
+        "tag": ["geosite-ir", "geoip-ir", "geosite-category-ads-all"],
+        "url": "https://raw.githubusercontent.com/FDeghy/Iran-sing-box-rules/rule-set/{tag}.srs"
+      }
+    ],
+    "rules": [
+      {"rule_set": "geosite-category-ads-all", "action": "reject"},
+      {"rule_set": ["geosite-ir", "geoip-ir"], "action": "route", "outbound": "direct"}
+    ]
+  },
+  "outbounds": [{"type": "direct", "tag": "direct"}],
+  "experimental": {"cache_file": {"enabled": true}}
+}
+```
 
-> [!WARNING]
-> GeoIP, GeoSite and all `.db` files in general are deprecated in sing-box v1.8.0+ and you should use Rule-Set instead. Only use `.db` assets if you are using sing-box v1.7.x and lower.
+Merge this example with your existing configuration. Keep your inbounds and default proxy route, and ensure the `direct` outbound exists. To add a [category](https://github.com/FDeghy/Iran-sing-box-rules/tree/rule-set) such as `geosite-sanctioned`, append its name to `tag` and reference it in the desired rule.
 
-:bulb: Rule-Set assets are in these formats: `geoip-xx.srs` and `geosite-xx.srs`. Replace `xx` with your desired category. For example:  
-
-`Rule-Set` [https://raw.githubusercontent.com/FDeghy/Iran-sing-box-rules/rule-set/geoip-ir.srs](https://raw.githubusercontent.com/FDeghy/Iran-sing-box-rules/rule-set/geoip-ir.srs)<br>
-`Rule-Set` [https://raw.githubusercontent.com/FDeghy/Iran-sing-box-rules/rule-set/geosite-ir.srs](https://raw.githubusercontent.com/FDeghy/Iran-sing-box-rules/rule-set/geosite-ir.srs)
+- **Offline** — Extract [rule-set.zip](https://github.com/FDeghy/Iran-sing-box-rules/releases/latest/download/rule-set.zip) in the sing-box working directory. The [local example](examples/local.json) reads `rule-set/{tag}.srs`.
+- **Compatibility** — The official sing-box 1.14.10 writer targets [SRS v2](https://sing-box.sagernet.org/en/docs/configuration/rule-set/source-format/) for these rules. Readers from 1.10 onward support it. Before 1.14, [declare each file separately](v2rayN/singbox_rule_sets.json). Legacy GeoIP and GeoSite support was removed in 1.12.
+- **Xray and V2Ray** — Use [geoip.dat](https://github.com/FDeghy/Iran-sing-box-rules/releases/latest/download/geoip.dat) and [geosite.dat](https://github.com/FDeghy/Iran-sing-box-rules/releases/latest/download/geosite.dat) with those cores. For example, `geosite:ir-domains` corresponds to `geosite-ir-domains` in sing-box.
 
 ### Choosing rules
 
@@ -48,7 +64,7 @@ See [here](https://github.com/FDeghy/Iran-sing-box-rules/tree/rule-set) for a li
 
 [Releases](https://github.com/FDeghy/Iran-sing-box-rules/releases/latest) include `geosite-ir.db` with `ir`, `category-ir`, `ir-domains` and `sanctioned`, plus `cdn-ip.db`, `geoip-services.db`, `geoip.db.gz` and `geosite.db.gz` with SHA-256 checksums. Decompress gzip files before use.
 
-### DB
+### DB (legacy)
 
 `GeoIP` [https://raw.githubusercontent.com/FDeghy/Iran-sing-box-rules/release/geoip.db](https://raw.githubusercontent.com/FDeghy/Iran-sing-box-rules/release/geoip.db)<br>
 `GeoSite` [https://raw.githubusercontent.com/FDeghy/Iran-sing-box-rules/release/geosite.db](https://raw.githubusercontent.com/FDeghy/Iran-sing-box-rules/release/geosite.db)
@@ -66,7 +82,7 @@ See [here](https://github.com/FDeghy/Iran-sing-box-rules/tree/rule-set) for a li
 `Rule-Set` [https://cdn.jsdelivr.net/gh/FDeghy/Iran-sing-box-rules@rule-set/geoip-ir.srs](https://cdn.jsdelivr.net/gh/FDeghy/Iran-sing-box-rules@rule-set/geoip-ir.srs)<br>
 `Rule-Set` [https://cdn.jsdelivr.net/gh/FDeghy/Iran-sing-box-rules@rule-set/geosite-ir.srs](https://cdn.jsdelivr.net/gh/FDeghy/Iran-sing-box-rules@rule-set/geosite-ir.srs)
 
-### DB
+### DB (legacy)
 
 `GeoIP` [https://cdn.jsdelivr.net/gh/FDeghy/Iran-sing-box-rules@release/geoip.db](https://cdn.jsdelivr.net/gh/FDeghy/Iran-sing-box-rules@release/geoip.db)<br>
 `GeoSite` [https://cdn.jsdelivr.net/gh/FDeghy/Iran-sing-box-rules@release/geosite.db](https://cdn.jsdelivr.net/gh/FDeghy/Iran-sing-box-rules@release/geosite.db)
@@ -86,7 +102,7 @@ For sing-box 1.12+, import the [routing profiles](v2rayN/template.json) and [DNS
 ## sing-box core
 
 <details>
-  <summary><strong>Using Rule-Set (Requires sing-box v1.11.0+)</strong></summary>
+  <summary><strong>Using Rule-Set (Requires sing-box v1.11–1.13)</strong></summary>
 
 Add the following to your sing-box client configuration:
 
@@ -442,7 +458,7 @@ Add the following to your sing-box client configuration:
 
 # :information_desk_person: How is this made?
 
-The converter checks SHA-256 for each input from one [V2Ray fork release](https://github.com/FDeghy/Iran-v2ray-rules). SRS uses DAT to preserve overlapping IP memberships. Legacy GeoIP follows MMDB precedence. Build in a clean checkout with Go, Bash and an authenticated GitHub CLI.
+The converter checks SHA-256 for each input from one [V2Ray fork release](https://github.com/FDeghy/Iran-v2ray-rules). SRS uses DAT to preserve overlapping IP memberships. Legacy GeoIP follows MMDB precedence. Build in a clean checkout with Go, Python 3, Bash and an authenticated GitHub CLI.
 
 ```bash
 go test ./...

@@ -1,0 +1,16 @@
+{
+  "route": {
+    "rule_set": [
+      {
+        "type": "local",
+        "tag": ["geosite-ir", "geoip-ir", "geosite-category-ads-all"],
+        "path": "rule-set/{tag}.srs"
+      }
+    ],
+    "rules": [
+      {"rule_set": "geosite-category-ads-all", "action": "reject"},
+      {"rule_set": ["geosite-ir", "geoip-ir"], "action": "route", "outbound": "direct"}
+    ]
+  },
+  "outbounds": [{"type": "direct", "tag": "direct"}]
+}

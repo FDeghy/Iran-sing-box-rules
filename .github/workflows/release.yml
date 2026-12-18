@@ -61,6 +61,25 @@ jobs:
           bash scripts/package.sh
           echo "Rule sets: $(wc -l < rule-set/SHA256SUMS)" | tee -a RELEASE_NOTES "$GITHUB_STEP_SUMMARY"
 
+      - name: Validate remote and offline routing with the official sing-box CLI
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          archive=sing-box-1.14.10-linux-amd64.tar.gz
+          gh release download v1.14.10 -R SagerNet/sing-box -p "$archive"
+          echo "735c69efe07748af75f29ab5cb6c75b233980cc8591cb8439b037e2d1d1d00ef  $archive" | sha256sum -c -
+          tar -xzf "$archive" --strip-components=1 sing-box-1.14.10-linux-amd64/sing-box
+          ./sing-box check -c examples/remote.json
+          ./sing-box check -c examples/local.json
+          python3 - <<'PY' > check-all.json
+          import json
+          from pathlib import Path
+          config = json.loads(Path("examples/local.json").read_text())
+          config["route"]["rule_set"][0]["tag"] = sorted(p.stem for p in Path("rule-set").glob("*.srs"))
+          print(json.dumps(config))
+          PY
+          ./sing-box check -c check-all.json
+
       - name: Publish both asset branches atomically
         if: ${{ !inputs.PRE_RELEASE }}
         run: |
@@ -82,6 +101,7 @@ jobs:
           prerelease: ${{ inputs.PRE_RELEASE || false }}
           fail_on_unmatched_files: true
           files: |
+            release/rule-set.zip
             release/*.db
             release/*.db.gz
             release/*.dat
@@ -92,7 +112,7 @@ jobs:
       - name: Refresh jsDelivr bundles and rule manifest
         if: ${{ !inputs.PRE_RELEASE }}
         run: |
-          for path in release/*.db release/*.dat release/*.gz release/*.sha256sum rule-set/SHA256SUMS; do
+          for path in release/rule-set.zip release/*.db release/*.dat release/*.gz release/*.sha256sum rule-set/SHA256SUMS; do
             curl -fsS --max-time 15 -o /dev/null \
               "https://purge.jsdelivr.net/gh/$GITHUB_REPOSITORY@${path}" || echo "::warning::Purge failed for $path"
           done
