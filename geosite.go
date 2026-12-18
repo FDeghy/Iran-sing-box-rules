@@ -94,6 +94,45 @@ func parseSites(list *pb.GeoSiteList) (sites, error) {
 	return data, nil
 }
 
+// Legacy databases split a root into an exact name and a dotted suffix.
+// SRS v2 stores both in one entry. Only omit names covered at a DNS label boundary.
+func siteRule(items []geosite.Item) option.DefaultHeadlessRule {
+	rule := geosite.Compile(items)
+	roots := make(map[string]bool, len(rule.DomainSuffix))
+	for _, suffix := range rule.DomainSuffix {
+		roots[strings.TrimPrefix(suffix, ".")] = true
+	}
+	covered := func(name string) bool {
+		for {
+			_, parent, ok := strings.Cut(name, ".")
+			if !ok {
+				return false
+			}
+			if roots[parent] {
+				return true
+			}
+			name = parent
+		}
+	}
+	rule.Domain = slices.DeleteFunc(rule.Domain, func(name string) bool { return (roots[name] && strings.Contains(name, ".")) || covered(name) })
+	suffixes := rule.DomainSuffix[:0]
+	for _, suffix := range rule.DomainSuffix {
+		name := strings.TrimPrefix(suffix, ".")
+		if covered(name) {
+			continue
+		}
+		// A single-label suffix such as .ir must not match the bare label.
+		if strings.Contains(name, ".") {
+			suffix = name
+		}
+		suffixes = append(suffixes, suffix)
+	}
+	return option.DefaultHeadlessRule{
+		Domain: rule.Domain, DomainSuffix: suffixes,
+		DomainKeyword: rule.DomainKeyword, DomainRegex: rule.DomainRegex,
+	}
+}
+
 func siteBundle(name, required string) error {
 	var list pb.GeoSiteList
 	if err := decode(name+".dat", &list); err != nil {
@@ -132,11 +171,7 @@ func siteBundle(name, required string) error {
 		if len(items) == 0 {
 			continue
 		}
-		rule := geosite.Compile(items)
-		err := writeRules("geosite-"+code, option.DefaultHeadlessRule{
-			Domain: rule.Domain, DomainSuffix: rule.DomainSuffix,
-			DomainKeyword: rule.DomainKeyword, DomainRegex: rule.DomainRegex,
-		})
+		err := writeRules("geosite-"+code, siteRule(items))
 		if err != nil {
 			return err
 		}

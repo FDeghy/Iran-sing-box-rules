@@ -4,6 +4,7 @@ import (
 	"crypto/sha256"
 	"fmt"
 	"os"
+	"slices"
 	"testing"
 
 	"github.com/sagernet/sing-box/common/geosite"
@@ -63,7 +64,10 @@ func TestSiteBundle(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	matcher := set.Rules[0].DefaultOptions.DomainMatcher
+	if set.Version != 2 {
+		t.Fatalf("SRS version %d", set.Version)
+	}
+	matcher := set.Options.Rules[0].DefaultOptions.DomainMatcher
 	for host, want := range map[string]bool{"example.ir": true, "www.example.ir": true, "other.example.ir": false, "other.ir": false} {
 		if matcher.Match(host) != want {
 			t.Errorf("%s: expected match=%v", host, want)
@@ -104,5 +108,23 @@ func TestInvalidRules(t *testing.T) {
 	}
 	if err := writeRules("../outside", option.DefaultHeadlessRule{}); err == nil {
 		t.Error("accepted unsafe path")
+	}
+}
+
+func TestCompactSiteRule(t *testing.T) {
+	list := &pb.GeoSiteList{Entry: []*pb.GeoSite{{CountryCode: "IR", Domain: []*pb.Domain{
+		{Type: pb.Domain_RootDomain, Value: "ir"},
+		{Type: pb.Domain_RootDomain, Value: "example.ir"},
+		{Type: pb.Domain_RootDomain, Value: "example.com"},
+		{Type: pb.Domain_Full, Value: "only.example.com"},
+		{Type: pb.Domain_Full, Value: "notexample.com"},
+	}}}}
+	sites, err := parseSites(list)
+	if err != nil {
+		t.Fatal(err)
+	}
+	rule := siteRule(sites["ir"])
+	if !slices.Equal(rule.Domain, []string{"notexample.com"}) || !slices.Equal(rule.DomainSuffix, []string{"example.com", ".ir"}) {
+		t.Fatalf("domains %v, suffixes %v", rule.Domain, rule.DomainSuffix)
 	}
 }

@@ -48,7 +48,8 @@ func writeRules(name string, rule option.DefaultHeadlessRule) error {
 	}
 	set := option.PlainRuleSet{Rules: []option.HeadlessRule{{Type: C.RuleTypeDefault, DefaultOptions: rule}}}
 	var data bytes.Buffer
-	if err := srs.Write(&data, set); err != nil {
+	// The official compiler targets v2 for domain and IP rules, including compact root suffixes.
+	if err := srs.Write(&data, set, C.RuleSetVersion2); err != nil {
 		return err
 	}
 	if _, err := srs.Read(bytes.NewReader(data.Bytes()), false); err != nil {
