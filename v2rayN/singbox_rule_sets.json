@@ -1,0 +1,32 @@
+[
+  {
+    "type": "remote",
+    "tag": "geosite-ir",
+    "format": "binary",
+    "url": "https://raw.githubusercontent.com/FDeghy/Iran-sing-box-rules/rule-set/geosite-ir.srs"
+  },
+  {
+    "type": "remote",
+    "tag": "geosite-category-ads-all",
+    "format": "binary",
+    "url": "https://raw.githubusercontent.com/FDeghy/Iran-sing-box-rules/rule-set/geosite-category-ads-all.srs"
+  },
+  {
+    "type": "remote",
+    "tag": "geoip-ir",
+    "format": "binary",
+    "url": "https://raw.githubusercontent.com/FDeghy/Iran-sing-box-rules/rule-set/geoip-ir.srs"
+  },
+  {
+    "type": "remote",
+    "tag": "geoip-private",
+    "format": "binary",
+    "url": "https://raw.githubusercontent.com/FDeghy/Iran-sing-box-rules/rule-set/geoip-private.srs"
+  },
+  {
+    "type": "remote",
+    "tag": "geosite-private",
+    "format": "binary",
+    "url": "https://raw.githubusercontent.com/FDeghy/Iran-sing-box-rules/rule-set/geosite-private.srs"
+  }
+]

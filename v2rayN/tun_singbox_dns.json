@@ -1,0 +1,33 @@
+{
+  "servers": [
+    {
+      "tag": "remote",
+      "type": "udp",
+      "server": "1.1.1.1",
+      "detour": "proxy"
+    },
+    {
+      "tag": "local",
+      "type": "udp",
+      "server": "8.8.8.8"
+    }
+  ],
+  "rules": [
+    {
+      "rule_set": [
+        "geosite-category-ads-all"
+      ],
+      "action": "predefined",
+      "rcode": "NOERROR"
+    },
+    {
+      "rule_set": [
+        "geosite-ir"
+      ],
+      "action": "route",
+      "server": "local"
+    }
+  ],
+  "final": "remote",
+  "strategy": "prefer_ipv4"
+}
